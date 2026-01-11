@@ -1,0 +1,2564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping List Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --primary-dark: #764ba2;
+            --bg-light: #ffffff;
+            --bg-dark: #1a1a2e;
+            --text-light: #212529;
+            --text-dark: #e4e4e7;
+            --border-light: #e9ecef;
+            --border-dark: #374151;
+            --card-light: #ffffff;
+            --card-dark: #16213e;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        body.dark {
+            background: #0f172a;
+        }
+
+        body.blue { --primary: #3b82f6; --primary-dark: #1d4ed8; }
+        body.green { --primary: #10b981; --primary-dark: #059669; }
+        body.orange { --primary: #f59e0b; --primary-dark: #d97706; }
+        body.pink { --primary: #ec4899; --primary-dark: #be185d; }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--bg-light);
+            min-height: 100vh;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.1);
+        }
+
+        body.dark .container {
+            background: var(--bg-dark);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .theme-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn-header {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .icon-btn-header:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .color-menu {
+            position: absolute;
+            top: 60px;
+            right: 20px;
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            display: none;
+            gap: 8px;
+            flex-wrap: wrap;
+            width: 160px;
+            z-index: 200;
+        }
+
+        body.dark .color-menu {
+            background: var(--card-dark);
+        }
+
+        .color-menu.show {
+            display: flex;
+        }
+
+        .color-option {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .color-option:hover {
+            transform: scale(1.15);
+        }
+
+        .color-option.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
+        }
+
+        .color-purple { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .color-blue { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+        .color-green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .color-orange { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .color-pink { background: linear-gradient(135deg, #ec4899 0%, #be185d 100%); }
+
+        .stats {
+            display: flex;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 16px;
+        }
+
+        .search-section {
+            padding: 16px;
+            background: var(--bg-light);
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 90px;
+            z-index: 99;
+        }
+
+        body.dark .search-section {
+            background: var(--bg-dark);
+            border-bottom-color: var(--border-dark);
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-light);
+            border-radius: 12px;
+            font-size: 15px;
+            background: var(--bg-light);
+            color: var(--text-light);
+        }
+
+        body.dark .search-bar {
+            background: #1e293b;
+            color: var(--text-dark);
+            border-color: var(--border-dark);
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .quick-actions::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .quick-actions::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        .quick-btn {
+            padding: 8px 16px;
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+        }
+
+        body.dark .quick-btn {
+            background: var(--card-dark);
+            color: var(--text-dark);
+        }
+
+        .quick-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .shopping-list {
+            padding: 16px;
+            min-height: 300px;
+        }
+
+        .list-item {
+            background: var(--card-light);
+            border: 2px solid var(--border-light);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transition: all 0.3s;
+            animation: slideIn 0.3s ease;
+        }
+
+        body.dark .list-item {
+            background: var(--card-dark);
+            border-color: var(--border-dark);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .list-item:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .list-item.checked {
+            opacity: 0.6;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: var(--primary);
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .item-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-name {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-light);
+            margin-bottom: 4px;
+            word-wrap: break-word;
+        }
+
+        body.dark .item-name {
+            color: var(--text-dark);
+        }
+
+        .checked .item-name {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+
+        .item-meta {
+            font-size: 13px;
+            color: #6c757d;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .delete-btn {
+            background: #fee;
+            color: #dc3545;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .delete-btn:hover {
+            background: #dc3545;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #adb5bd;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            padding: 8px;
+            justify-content: space-around;
+            z-index: 100;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        body.dark .bottom-nav {
+            background: var(--card-dark);
+            border-top-color: var(--border-dark);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 6px 4px;
+            border: none;
+            background: none;
+            color: #6c757d;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 11px;
+        }
+
+        .nav-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .nav-icon {
+            font-size: 22px;
+            margin-bottom: 2px;
+        }
+
+        .add-section, .image-section {
+            padding: 16px;
+            display: none;
+        }
+
+        .add-section.active, .image-section.active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 12px;
+        }
+
+        .input-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        body.dark .input-label {
+            color: var(--text-dark);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-light);
+            border-radius: 8px;
+            font-size: 15px;
+            background: var(--bg-light);
+            color: var(--text-light);
+        }
+
+        body.dark input, body.dark select, body.dark textarea {
+            background: #1e293b;
+            color: var(--text-dark);
+            border-color: var(--border-dark);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .profile-section {
+            padding: 16px;
+            display: none;
+        }
+
+        .profile-section.active {
+            display: block;
+        }
+
+        .profile-header {
+            text-align: center;
+            padding: 24px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 16px;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin: 0 auto 12px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .profile-name {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 16px;
+            font-size: 14px;
+        }
+
+        .profile-stat {
+            text-align: center;
+        }
+
+        .profile-stat-value {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .profile-stat-label {
+            opacity: 0.9;
+            font-size: 12px;
+        }
+
+        .profile-card {
+            background: var(--card-light);
+            border: 2px solid var(--border-light);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        body.dark .profile-card {
+            background: var(--card-dark);
+            border-color: var(--border-dark);
+        }
+
+        .profile-card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 12px;
+        }
+
+        body.dark .profile-card-title {
+            color: var(--text-dark);
+        }
+
+        .budget-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        .budget-label {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .budget-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .favorite-items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .favorite-item-chip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .analytics-section {
+            padding: 16px;
+            display: none;
+        }
+
+        .analytics-section.active {
+            display: block;
+        }
+
+        .stat-card {
+            background: var(--card-light);
+            border: 2px solid var(--border-light);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        body.dark .stat-card {
+            background: var(--card-dark);
+            border-color: var(--border-dark);
+        }
+
+        .stat-card-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .stat-card-label {
+            font-size: 14px;
+            color: #6c757d;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            background: var(--card-light);
+            border: 2px solid var(--border-light);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        body.dark .chart-container {
+            background: var(--card-dark);
+            border-color: var(--border-dark);
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 16px;
+        }
+
+        body.dark .chart-title {
+            color: var(--text-dark);
+        }
+
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .bar-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bar-label {
+            min-width: 100px;
+            font-size: 14px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        body.dark .bar-label {
+            color: var(--text-dark);
+        }
+
+        .bar-track {
+            flex: 1;
+            height: 30px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 8px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            transition: width 1s ease;
+        }
+
+        .spending-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .spending-item {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .spending-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .spending-label {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 4px;
+        }
+
+        .upload-area {
+            border: 3px dashed var(--border-light);
+            border-radius: 16px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--bg-light);
+        }
+
+        body.dark .upload-area {
+            background: #1e293b;
+            border-color: var(--border-dark);
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .upload-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+
+        body.dark .upload-text {
+            color: var(--text-dark);
+        }
+
+        .upload-hint {
+            font-size: 13px;
+            color: #6c757d;
+        }
+
+        #imageInput {
+            display: none;
+        }
+
+        .processing-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .processing-overlay.show {
+            display: flex;
+        }
+
+        .processing-content {
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 300px;
+        }
+
+        body.dark .processing-content {
+            background: var(--card-dark);
+            color: var(--text-dark);
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .undo-toast {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateX(-50%) translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .undo-toast.show {
+            display: flex;
+        }
+
+        .undo-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .history-card {
+            background: var(--card-light);
+            border: 2px solid var(--border-light);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            animation: slideIn 0.3s ease;
+        }
+
+        body.dark .history-card {
+            background: var(--card-dark);
+            border-color: var(--border-dark);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        body.dark .history-header {
+            border-bottom-color: var(--border-dark);
+        }
+
+        .history-date {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        body.dark .history-date {
+            color: var(--text-dark);
+        }
+
+        .history-total {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .history-items {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: var(--text-light);
+            padding: 6px 0;
+        }
+
+        body.dark .history-item {
+            color: var(--text-dark);
+        }
+
+        .history-item-name {
+            flex: 1;
+        }
+
+        .history-item-price {
+            font-weight: 600;
+            color: #6c757d;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 16px;
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .checkout-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .empty-history {
+            text-align: center;
+            padding: 60px 20px;
+            color: #adb5bd;
+        }
+
+        .empty-history-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            max-width: 400px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        body.dark .modal-content {
+            background: var(--card-dark);
+            color: var(--text-dark);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        body.dark .modal-title {
+            color: var(--text-dark);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #6c757d;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: var(--text-light);
+        }
+
+        .saved-list-item {
+            background: var(--bg-light);
+            border: 2px solid var(--border-light);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        body.dark .saved-list-item {
+            background: #1e293b;
+            border-color: var(--border-dark);
+        }
+
+        .saved-list-item:hover {
+            border-color: var(--primary);
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .saved-list-info {
+            flex: 1;
+        }
+
+        .saved-list-name {
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 4px;
+            color: var(--text-light);
+        }
+
+        body.dark .saved-list-name {
+            color: var(--text-dark);
+        }
+
+        .saved-list-meta {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .saved-list-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon-small {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px;
+            transition: all 0.3s;
+        }
+
+        .btn-icon-small:hover {
+            transform: scale(1.2);
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-light);
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 16px;
+            background: var(--bg-light);
+            color: var(--text-light);
+        }
+
+        body.dark .modal-input {
+            background: #1e293b;
+            color: var(--text-dark);
+            border-color: var(--border-dark);
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-modal {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-modal-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .btn-modal-secondary {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        body.dark .btn-modal-secondary {
+            background: var(--border-dark);
+            color: var(--text-dark);
+        }
+
+        .btn-modal:hover {
+            transform: translateY(-2px);
+        }
+
+        @media (min-width: 600px) {
+            .container {
+                margin: 20px auto;
+                min-height: calc(100vh - 40px);
+                border-radius: 16px;
+                overflow: hidden;
+            }
+
+            .bottom-nav {
+                max-width: 600px;
+                left: 50%;
+                transform: translateX(-50%);
+                border-radius: 16px 16px 0 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-top">
+                <div>
+                    <h1>🛒 Shopping List</h1>
+                    <div style="font-size: 13px; margin-top: 4px; opacity: 0.9;" id="headerUserName">Welcome, Guest User</div>
+                </div>
+                <div class="theme-controls">
+                    <button class="icon-btn-header" onclick="shareViaWhatsApp()" title="Share on WhatsApp">📱</button>
+                    <button class="icon-btn-header" onclick="toggleTheme()">🌙</button>
+                    <button class="icon-btn-header" onclick="toggleColorMenu()">🎨</button>
+                    <div class="color-menu" id="colorMenu">
+                        <div class="color-option color-purple active" onclick="changeTheme('purple')"></div>
+                        <div class="color-option color-blue" onclick="changeTheme('blue')"></div>
+                        <div class="color-option color-green" onclick="changeTheme('green')"></div>
+                        <div class="color-option color-orange" onclick="changeTheme('orange')"></div>
+                        <div class="color-option color-pink" onclick="changeTheme('pink')"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="stats">
+                <span class="stat">Total: <span id="totalCount">0</span></span>
+                <span class="stat">Remaining: <span id="remainingCount">0</span></span>
+            </div>
+        </div>
+
+        <div class="shopping-list" id="shoppingList"></div>
+
+        <div class="add-section" id="addSection">
+            <div class="input-group">
+                <label class="input-label">Item Name *</label>
+                <input type="text" id="itemInput" placeholder="e.g., Milk, Bread, Eggs" />
+            </div>
+            <div class="input-group">
+                <label class="input-label">Quantity (Optional)</label>
+                <input type="text" id="quantityInput" placeholder="e.g., 2 liters, 1 dozen" />
+            </div>
+            <div class="input-group">
+                <label class="input-label">Price (Optional)</label>
+                <input type="text" id="priceInput" placeholder="e.g., $5.99" />
+            </div>
+            <div class="input-group">
+                <label class="input-label">Notes (Optional)</label>
+                <textarea id="notesInput" placeholder="Any additional notes..."></textarea>
+            </div>
+            <button class="btn-primary" onclick="addItem()">Add to List</button>
+        </div>
+
+        <div class="image-section" id="imageSection">
+            <label for="imageInput" class="upload-area">
+                <div class="upload-icon">📷</div>
+                <div class="upload-text">Tap to Upload Image</div>
+                <div class="upload-hint">Upload shopping list photo, receipt, or screenshot</div>
+            </label>
+            <input type="file" id="imageInput" accept="image/*" onchange="handleImageUpload(event)">
+        </div>
+
+        <div class="image-section" id="historySection">
+            <div style="padding: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h2 style="font-size: 20px; font-weight: 600; color: var(--text-light);">Order History</h2>
+                    <button class="quick-btn" onclick="clearHistory()">Clear All</button>
+                </div>
+                <div id="historyList"></div>
+            </div>
+        </div>
+
+        <div class="profile-section" id="profileSection">
+            <div class="profile-header">
+                <div class="profile-avatar">👤</div>
+                <div class="profile-name" id="profileNameDisplay">Guest User</div>
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" id="totalOrders">0</div>
+                        <div class="profile-stat-label">Orders</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" id="totalSpent">$0</div>
+                        <div class="profile-stat-label">Spent</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" id="totalItems">0</div>
+                        <div class="profile-stat-label">Items</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-card-title">Personal Info</div>
+                <div class="input-group">
+                    <label class="input-label">Your Name</label>
+                    <input type="text" id="profileName" placeholder="Enter your name" />
+                </div>
+                <button class="btn-primary" onclick="saveProfile()">Save Profile</button>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-card-title">Shopping Preferences</div>
+                <div class="input-group">
+                    <label class="input-label">Default Quantity</label>
+                    <input type="text" id="defaultQuantity" placeholder="e.g., 1 unit" />
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Favorite Store</label>
+                    <input type="text" id="favoriteStore" placeholder="e.g., Walmart, Target" />
+                </div>
+                <button class="btn-primary" onclick="savePreferences()">Save Preferences</button>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-card-title">Budget Tracking</div>
+                <div class="input-group">
+                    <label class="input-label">Monthly Budget</label>
+                    <input type="number" id="monthlyBudget" placeholder="e.g., 500" />
+                </div>
+                <button class="btn-primary" onclick="saveBudget()">Set Budget</button>
+                <div class="budget-display">
+                    <div>
+                        <div class="budget-label">Spent This Month</div>
+                        <div class="budget-value" id="monthlySpent">$0</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="budget-label">Remaining</div>
+                        <div class="budget-value" id="budgetRemaining">$0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-card-title">Favorite Items</div>
+                <div class="input-group">
+                    <input type="text" id="favoriteItemInput" placeholder="Add favorite item" />
+                    <button class="btn-primary" onclick="addFavoriteItem()" style="margin-top: 8px;">Add to Favorites</button>
+                </div>
+                <div class="favorite-items-list" id="favoriteItemsList"></div>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-card-title" id="settingsTitle">⚙️ Settings</div>
+                <div class="input-group">
+                    <label class="input-label" id="languageLabel">Language</label>
+                    <select id="languageSelect" onchange="changeLanguage()">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी (Hindi)</option>
+                        <option value="es">Español (Spanish)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label class="input-label" id="unitsLabel">Units</label>
+                    <select id="unitsSelect" onchange="changeUnits()">
+                        <option value="metric">Metric (kg, g, ml)</option>
+                        <option value="imperial">Imperial (lb, oz)</option>
+                    </select>
+                </div>
+                <button class="btn-primary" onclick="saveSettings()" id="saveSettingsBtn">Save Settings</button>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-card-title">🔄 Unit Converter</div>
+                <div class="input-group">
+                    <label class="input-label">Convert</label>
+                    <input type="number" id="convertValue" placeholder="Enter value" />
+                </div>
+                <div class="input-group">
+                    <label class="input-label">From</label>
+                    <select id="convertFrom">
+                        <option value="kg">Kilograms (kg)</option>
+                        <option value="g">Grams (g)</option>
+                        <option value="lb">Pounds (lb)</option>
+                        <option value="oz">Ounces (oz)</option>
+                        <option value="ml">Milliliters (ml)</option>
+                        <option value="l">Liters (l)</option>
+                        <option value="floz">Fluid Ounces (fl oz)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">To</label>
+                    <select id="convertTo">
+                        <option value="lb">Pounds (lb)</option>
+                        <option value="kg">Kilograms (kg)</option>
+                        <option value="g">Grams (g)</option>
+                        <option value="oz">Ounces (oz)</option>
+                        <option value="ml">Milliliters (ml)</option>
+                        <option value="l">Liters (l)</option>
+                        <option value="floz">Fluid Ounces (fl oz)</option>
+                    </select>
+                </div>
+                <button class="btn-primary" onclick="doConversion()">Convert</button>
+                <div id="conversionResult" style="text-align: center; margin-top: 12px; font-size: 18px; font-weight: 600; color: var(--primary);"></div>
+            </div>
+        </div>
+
+        <div class="analytics-section" id="analyticsSection">
+            <div style="text-align: center; margin-bottom: 24px;">
+                <h2 style="font-size: 24px; font-weight: 700; color: var(--primary); margin-bottom: 4px;">📊 Analytics & Insights</h2>
+                <p style="font-size: 14px; color: #6c757d;">Track your shopping patterns</p>
+            </div>
+
+            <div class="spending-grid">
+                <div class="spending-item">
+                    <div class="spending-value" id="thisMonthSpent">$0</div>
+                    <div class="spending-label">This Month</div>
+                </div>
+                <div class="spending-item">
+                    <div class="spending-value" id="lastMonthSpent">$0</div>
+                    <div class="spending-label">Last Month</div>
+                </div>
+                <div class="spending-item">
+                    <div class="spending-value" id="avgOrderValue">$0</div>
+                    <div class="spending-label">Avg Order</div>
+                </div>
+                <div class="spending-item">
+                    <div class="spending-value" id="totalOrdersCount">0</div>
+                    <div class="spending-label">Total Orders</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-title">📈 Items Added Per Week</div>
+                <div class="bar-chart" id="weeklyItemsChart"></div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-title">🏆 Most Purchased Items</div>
+                <div class="bar-chart" id="topItemsChart"></div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-title">💰 Monthly Spending Summary</div>
+                <div class="bar-chart" id="monthlySpendingChart"></div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-value" id="totalItemsPurchased">0</div>
+                <div class="stat-card-label">Total Items Purchased</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-value" id="avgItemsPerOrder">0</div>
+                <div class="stat-card-label">Average Items Per Order</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('list')">
+            <div class="nav-icon">📋</div>
+            <div>List</div>
+        </button>
+        <button class="nav-item" onclick="switchTab('add')">
+            <div class="nav-icon">➕</div>
+            <div>Add</div>
+        </button>
+        <button class="nav-item" onclick="switchTab('image')">
+            <div class="nav-icon">📷</div>
+            <div>Image</div>
+        </button>
+        <button class="nav-item" onclick="switchTab('history')">
+            <div class="nav-icon">📜</div>
+            <div>History</div>
+        </button>
+        <button class="nav-item" onclick="switchTab('analytics')">
+            <div class="nav-icon">📊</div>
+            <div>Stats</div>
+        </button>
+        <button class="nav-item" onclick="switchTab('profile')">
+            <div class="nav-icon">👤</div>
+            <div>Profile</div>
+        </button>
+    </div>
+
+    <div class="processing-overlay" id="processingOverlay">
+        <div class="processing-content">
+            <div class="spinner"></div>
+            <h3>Processing Image...</h3>
+            <p id="processingText">Extracting items from image</p>
+        </div>
+    </div>
+
+    <div class="undo-toast" id="undoToast">
+        <span id="undoMessage"></span>
+        <button class="undo-btn" onclick="undoDelete()">Undo</button>
+    </div>
+
+    <div class="modal-overlay" id="saveListModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">💾 Save Current List</h3>
+                <button class="modal-close" onclick="closeSaveListDialog()">×</button>
+            </div>
+            <input type="text" id="listNameInput" class="modal-input" placeholder="Enter list name (e.g., Weekly Groceries)" />
+            <div class="modal-buttons">
+                <button class="btn-modal btn-modal-secondary" onclick="closeSaveListDialog()">Cancel</button>
+                <button class="btn-modal btn-modal-primary" onclick="saveCurrentList()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="loadListModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">📂 Saved Lists</h3>
+                <button class="modal-close" onclick="closeLoadListDialog()">×</button>
+            </div>
+            <div id="savedListsContainer"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js"></script>
+    <script>
+        let items = [];
+        let orderHistory = [];
+        let savedLists = [];
+        let deletedItem = null;
+        let currentFilter = '';
+        let currentTab = 'list';
+        let profile = {
+            name: 'Guest User',
+            defaultQuantity: '',
+            favoriteStore: '',
+            monthlyBudget: 0,
+            favoriteItems: []
+        };
+        let settings = {
+            language: 'en',
+            units: 'metric'
+        };
+
+        const translations = {
+            en: {
+                appTitle: 'Shopping List',
+                welcome: 'Welcome',
+                total: 'Total',
+                remaining: 'Remaining',
+                search: 'Search items...',
+                default: 'Default',
+                uncheckedFirst: 'Unchecked First',
+                saveList: 'Save List',
+                loadList: 'Load List',
+                share: 'Share',
+                export: 'Export',
+                import: 'Import',
+                list: 'List',
+                add: 'Add',
+                image: 'Image',
+                history: 'History',
+                stats: 'Stats',
+                profile: 'Profile',
+                itemName: 'Item Name',
+                quantity: 'Quantity (Optional)',
+                price: 'Price (Optional)',
+                notes: 'Notes (Optional)',
+                addToList: 'Add to List',
+                checkout: 'Checkout',
+                items: 'items',
+                guestUser: 'Guest User',
+                personalInfo: 'Personal Info',
+                yourName: 'Your Name',
+                saveProfile: 'Save Profile',
+                shoppingPreferences: 'Shopping Preferences',
+                defaultQuantity: 'Default Quantity',
+                favoriteStore: 'Favorite Store',
+                savePreferences: 'Save Preferences',
+                budgetTracking: 'Budget Tracking',
+                monthlyBudget: 'Monthly Budget',
+                setBudget: 'Set Budget',
+                spentThisMonth: 'Spent This Month',
+                budgetRemaining: 'Remaining',
+                favoriteItems: 'Favorite Items',
+                addToFavorites: 'Add to Favorites',
+                orders: 'Orders',
+                spent: 'Spent',
+                emptyList: 'Your list is empty<br>Add items using the + button below',
+                noItemsFound: 'No items found',
+                settings: 'Settings',
+                language: 'Language',
+                units: 'Units',
+                metric: 'Metric (kg, g, ml)',
+                imperial: 'Imperial (lb, oz)',
+                saveSettings: 'Save Settings'
+            },
+            hi: {
+                appTitle: 'खरीदारी सूची',
+                welcome: 'स्वागत है',
+                total: 'कुल',
+                remaining: 'बाकी',
+                search: 'वस्तुएं खोजें...',
+                default: 'डिफ़ॉल्ट',
+                uncheckedFirst: 'अनचेक्ड पहले',
+                saveList: 'सूची सहेजें',
+                loadList: 'सूची लोड करें',
+                share: 'शेयर करें',
+                export: 'एक्सपोर्ट',
+                import: 'इम्पोर्ट',
+                list: 'सूची',
+                add: 'जोड़ें',
+                image: 'फोटो',
+                history: 'इतिहास',
+                stats: 'आंकड़े',
+                profile: 'प्रोफ़ाइल',
+                itemName: 'वस्तु का नाम',
+                quantity: 'मात्रा (वैकल्पिक)',
+                price: 'कीमत (वैकल्पिक)',
+                notes: 'नोट्स (वैकल्पिक)',
+                addToList: 'सूची में जोड़ें',
+                checkout: 'चेकआउट',
+                items: 'वस्तुएं',
+                guestUser: 'अतिथि उपयोगकर्ता',
+                personalInfo: 'व्यक्तिगत जानकारी',
+                yourName: 'आपका नाम',
+                saveProfile: 'प्रोफ़ाइल सहेजें',
+                shoppingPreferences: 'खरीदारी प्राथमिकताएं',
+                defaultQuantity: 'डिफ़ॉल्ट मात्रा',
+                favoriteStore: 'पसंदीदा दुकान',
+                savePreferences: 'प्राथमिकताएं सहेजें',
+                budgetTracking: 'बजट ट्रैकिंग',
+                monthlyBudget: 'मासिक बजट',
+                setBudget: 'बजट सेट करें',
+                spentThisMonth: 'इस महीने खर्च',
+                budgetRemaining: 'बाकी',
+                favoriteItems: 'पसंदीदा वस्तुएं',
+                addToFavorites: 'पसंदीदा में जोड़ें',
+                orders: 'ऑर्डर',
+                spent: 'खर्च',
+                emptyList: 'आपकी सूची खाली है<br>नीचे + बटन से वस्तुएं जोड़ें',
+                noItemsFound: 'कोई वस्तु नहीं मिली',
+                settings: 'सेटिंग्स',
+                language: 'भाषा',
+                units: 'इकाइयाँ',
+                metric: 'मीट्रिक (kg, g, ml)',
+                imperial: 'इम्पीरियल (lb, oz)',
+                saveSettings: 'सेटिंग्स सहेजें'
+            },
+            es: {
+                appTitle: 'Lista de Compras',
+                welcome: 'Bienvenido',
+                total: 'Total',
+                remaining: 'Restante',
+                search: 'Buscar artículos...',
+                default: 'Predeterminado',
+                uncheckedFirst: 'Sin marcar primero',
+                saveList: 'Guardar Lista',
+                loadList: 'Cargar Lista',
+                share: 'Compartir',
+                export: 'Exportar',
+                import: 'Importar',
+                list: 'Lista',
+                add: 'Agregar',
+                image: 'Imagen',
+                history: 'Historial',
+                stats: 'Estadísticas',
+                profile: 'Perfil',
+                itemName: 'Nombre del Artículo',
+                quantity: 'Cantidad (Opcional)',
+                price: 'Precio (Opcional)',
+                notes: 'Notas (Opcional)',
+                addToList: 'Agregar a la Lista',
+                checkout: 'Finalizar',
+                items: 'artículos',
+                guestUser: 'Usuario Invitado',
+                personalInfo: 'Información Personal',
+                yourName: 'Tu Nombre',
+                saveProfile: 'Guardar Perfil',
+                shoppingPreferences: 'Preferencias de Compra',
+                defaultQuantity: 'Cantidad Predeterminada',
+                favoriteStore: 'Tienda Favorita',
+                savePreferences: 'Guardar Preferencias',
+                budgetTracking: 'Seguimiento de Presupuesto',
+                monthlyBudget: 'Presupuesto Mensual',
+                setBudget: 'Establecer Presupuesto',
+                spentThisMonth: 'Gastado Este Mes',
+                budgetRemaining: 'Restante',
+                favoriteItems: 'Artículos Favoritos',
+                addToFavorites: 'Agregar a Favoritos',
+                orders: 'Pedidos',
+                spent: 'Gastado',
+                emptyList: 'Tu lista está vacía<br>Agrega artículos usando el botón + abajo',
+                noItemsFound: 'No se encontraron artículos',
+                settings: 'Configuración',
+                language: 'Idioma',
+                units: 'Unidades',
+                metric: 'Métrico (kg, g, ml)',
+                imperial: 'Imperial (lb, oz)',
+                saveSettings: 'Guardar Configuración'
+            }
+        };
+
+        function t(key) {
+            return translations[settings.language][key] || translations.en[key] || key;
+        }
+
+        function convertWeight(value, from, to) {
+            const conversions = {
+                'kg-lb': 2.20462,
+                'lb-kg': 0.453592,
+                'g-oz': 0.035274,
+                'oz-g': 28.3495,
+                'kg-g': 1000,
+                'g-kg': 0.001,
+                'lb-oz': 16,
+                'oz-lb': 0.0625,
+                'ml-floz': 0.033814,
+                'floz-ml': 29.5735,
+                'l-ml': 1000,
+                'ml-l': 0.001
+            };
+            const key = `${from}-${to}`;
+            return conversions[key] ? value * conversions[key] : value;
+        }
+
+        window.onload = function() {
+            loadData();
+            loadProfile();
+            renderList();
+            updateStats();
+            updateProfileStats();
+            
+            document.getElementById('searchBar').addEventListener('input', (e) => {
+                currentFilter = e.target.value.toLowerCase();
+                renderList();
+            });
+
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            const savedColor = localStorage.getItem('colorTheme') || 'purple';
+            
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark');
+                document.querySelector('.icon-btn-header').textContent = '☀️';
+            }
+            
+            if (savedColor !== 'purple') {
+                document.body.classList.add(savedColor);
+            }
+
+            updateColorMenuActive(savedColor);
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.theme-controls')) {
+                    document.getElementById('colorMenu').classList.remove('show');
+                }
+            });
+        };
+
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.target.closest('.nav-item').classList.add('active');
+            
+            document.getElementById('shoppingList').style.display = tab === 'list' ? 'block' : 'none';
+            document.getElementById('addSection').classList.toggle('active', tab === 'add');
+            document.getElementById('imageSection').classList.toggle('active', tab === 'image');
+            document.getElementById('historySection').classList.toggle('active', tab === 'history');
+            document.getElementById('analyticsSection').classList.toggle('active', tab === 'analytics');
+            document.getElementById('profileSection').classList.toggle('active', tab === 'profile');
+            
+            if (tab === 'add') {
+                document.getElementById('itemInput').focus();
+            } else if (tab === 'history') {
+                renderHistory();
+            } else if (tab === 'analytics') {
+                renderAnalytics();
+            } else if (tab === 'profile') {
+                renderProfile();
+            }
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('shoppingListPro');
+            if (saved) {
+                const data = JSON.parse(saved);
+                items = data.items || [];
+                orderHistory = data.orderHistory || [];
+                savedLists = data.savedLists || [];
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('shoppingListPro', JSON.stringify({ items, orderHistory, savedLists }));
+        }
+
+        function loadProfile() {
+            const saved = localStorage.getItem('userProfile');
+            if (saved) {
+                profile = JSON.parse(saved);
+            }
+            const savedSettings = localStorage.getItem('appSettings');
+            if (savedSettings) {
+                settings = JSON.parse(savedSettings);
+                applyLanguage();
+            }
+        }
+
+        function saveProfileData() {
+            localStorage.setItem('userProfile', JSON.stringify(profile));
+        }
+
+        function saveProfile() {
+            const name = document.getElementById('profileName').value.trim();
+            if (name) {
+                profile.name = name;
+                saveProfileData();
+                document.getElementById('profileNameDisplay').textContent = name;
+                document.getElementById('headerUserName').textContent = `Welcome, ${name}`;
+                alert('✅ Profile saved successfully!');
+            } else {
+                alert('❌ Please enter your name');
+            }
+        }
+
+        function savePreferences() {
+            profile.defaultQuantity = document.getElementById('defaultQuantity').value.trim();
+            profile.favoriteStore = document.getElementById('favoriteStore').value.trim();
+            saveProfileData();
+            alert('✅ Preferences saved!');
+        }
+
+        function saveBudget() {
+            const budget = parseFloat(document.getElementById('monthlyBudget').value);
+            if (budget && budget > 0) {
+                profile.monthlyBudget = budget;
+                saveProfileData();
+                updateBudgetDisplay();
+                alert('✅ Budget set successfully!');
+            } else {
+                alert('❌ Please enter a valid budget amount');
+            }
+        }
+
+        function addFavoriteItem() {
+            const input = document.getElementById('favoriteItemInput');
+            const itemName = input.value.trim();
+            if (itemName) {
+                if (!profile.favoriteItems.includes(itemName)) {
+                    profile.favoriteItems.push(itemName);
+                    saveProfileData();
+                    renderFavoriteItems();
+                    input.value = '';
+                } else {
+                    alert('❌ Item already in favorites');
+                }
+            }
+        }
+
+        function removeFavoriteItem(itemName) {
+            profile.favoriteItems = profile.favoriteItems.filter(i => i !== itemName);
+            saveProfileData();
+            renderFavoriteItems();
+        }
+
+        function addFromFavorite(itemName) {
+            addItem(itemName);
+            switchTab('list');
+            document.querySelectorAll('.nav-item')[0].classList.add('active');
+            document.querySelectorAll('.nav-item')[4].classList.remove('active');
+        }
+
+        function renderProfile() {
+            document.getElementById('profileName').value = profile.name;
+            document.getElementById('defaultQuantity').value = profile.defaultQuantity;
+            document.getElementById('favoriteStore').value = profile.favoriteStore;
+            document.getElementById('monthlyBudget').value = profile.monthlyBudget;
+            document.getElementById('profileNameDisplay').textContent = profile.name;
+            document.getElementById('headerUserName').textContent = `Welcome, ${profile.name}`;
+            
+            updateProfileStats();
+            updateBudgetDisplay();
+            renderFavoriteItems();
+        }
+
+        function updateProfileStats() {
+            document.getElementById('totalOrders').textContent = orderHistory.length;
+            const totalSpent = orderHistory.reduce((sum, order) => sum + order.total, 0);
+            document.getElementById('totalSpent').textContent = `$${totalSpent.toFixed(2)}`;
+            const totalItems = orderHistory.reduce((sum, order) => sum + order.items.length, 0);
+            document.getElementById('totalItems').textContent = totalItems;
+        }
+
+        function updateBudgetDisplay() {
+            const currentMonth = new Date().getMonth();
+            const monthlySpent = orderHistory
+                .filter(order => new Date(order.date).getMonth() === currentMonth)
+                .reduce((sum, order) => sum + order.total, 0);
+            
+            document.getElementById('monthlySpent').textContent = `$${monthlySpent.toFixed(2)}`;
+            const remaining = profile.monthlyBudget - monthlySpent;
+            document.getElementById('budgetRemaining').textContent = `$${remaining.toFixed(2)}`;
+        }
+
+        function renderFavoriteItems() {
+            const container = document.getElementById('favoriteItemsList');
+            if (profile.favoriteItems.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 20px; color: #adb5bd;">No favorite items yet</div>';
+                return;
+            }
+            
+            container.innerHTML = profile.favoriteItems.map(item => `
+                <div class="favorite-item-chip">
+                    <span onclick="addFromFavorite('${escapeHtml(item)}')" style="cursor: pointer; flex: 1;">${escapeHtml(item)}</span>
+                    <button class="btn-icon-small" onclick="removeFavoriteItem('${escapeHtml(item)}')" title="Remove">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        function addItem(itemName = null, itemQuantity = null) {
+            const itemInput = document.getElementById('itemInput');
+            const quantityInput = document.getElementById('quantityInput');
+            const priceInput = document.getElementById('priceInput');
+            const notesInput = document.getElementById('notesInput');
+
+            const name = itemName || itemInput.value.trim();
+            if (name === '') {
+                itemInput.focus();
+                return;
+            }
+
+            const item = {
+                id: Date.now() + Math.random(),
+                name: name,
+                quantity: itemQuantity || quantityInput.value.trim() || profile.defaultQuantity,
+                price: priceInput.value.trim(),
+                notes: notesInput.value.trim(),
+                checked: false
+            };
+
+            items.unshift(item);
+            saveData();
+            renderList();
+            updateStats();
+
+            if (!itemName) {
+                itemInput.value = '';
+                quantityInput.value = '';
+                priceInput.value = '';
+                notesInput.value = '';
+                itemInput.focus();
+            }
+        }
+
+        async function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const overlay = document.getElementById('processingOverlay');
+            overlay.classList.add('show');
+
+            try {
+                const extractedItems = await extractItemsFromImage(file);
+                
+                if (extractedItems.length === 0) {
+                    alert('No items found in image. Please try a clearer image.');
+                    return;
+                }
+
+                extractedItems.forEach(itemText => {
+                    addItem(itemText);
+                });
+
+                switchTab('list');
+                document.querySelectorAll('.nav-item')[0].classList.add('active');
+                document.querySelectorAll('.nav-item')[2].classList.remove('active');
+                
+                alert(`✅ Successfully added ${extractedItems.length} items from image!`);
+            } catch (error) {
+                console.error('OCR Error:', error);
+                alert('.    ✅ Successfully added ');
+            } finally {
+                overlay.classList.remove('show');
+                event.target.value = '';
+            }
+        }
+
+        async function extractItemsFromImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                
+                reader.onload = async (e) => {
+                    try {
+                        const result = await Tesseract.recognize(
+                            e.target.result,
+                            'eng',
+                            {
+                                logger: m => {
+                                    if (m.status === 'recognizing text') {
+                                        const percent = Math.round(m.progress * 100);
+                                        document.getElementById('processingText').textContent = 
+                                            `Processing... ${percent}%`;
+                                    }
+                                }
+                            }
+                        );
+
+                        const text = result.data.text;
+                        const lines = text.split('\n')
+                            .map(line => line.trim())
+                            .filter(line => line.length > 2 && line.length < 50)
+                            .filter(line => /^[a-zA-Z0-9\s\-]+$/.test(line))
+                            .map(line => {
+                                return line.replace(/^\d+[\.\)]\s*/, '')
+                                          .replace(/^[-•*]\s*/, '')
+                                          .trim();
+                            })
+                            .filter(line => line.length > 0);
+
+                        const uniqueItems = [...new Set(lines)];
+                        resolve(uniqueItems);
+                    } catch (error) {
+                        reject(error);
+                    }
+                };
+
+                reader.onerror = () => reject(new Error('Failed to read image'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function toggleItem(id) {
+            const item = items.find(i => i.id === id);
+            if (item) {
+                item.checked = !item.checked;
+                saveData();
+                renderList();
+                updateStats();
+            }
+        }
+
+        function deleteItem(id) {
+            const item = items.find(i => i.id === id);
+            deletedItem = { ...item };
+            items = items.filter(i => i.id !== id);
+            saveData();
+            renderList();
+            updateStats();
+            showUndo(`Deleted "${item.name}"`);
+        }
+
+        function sortItems(type) {
+            if (type === 'unchecked') {
+                items.sort((a, b) => {
+                    if (a.checked !== b.checked) return a.checked ? 1 : -1;
+                    return 0;
+                });
+            }
+            saveData();
+            renderList();
+        }
+
+        function updateStats() {
+            const total = items.length;
+            const remaining = items.filter(i => !i.checked).length;
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('remainingCount').textContent = remaining;
+        }
+
+        function renderList() {
+            const listContainer = document.getElementById('shoppingList');
+            
+            let filteredItems = items;
+            if (currentFilter) {
+                filteredItems = items.filter(item => 
+                    item.name.toLowerCase().includes(currentFilter) ||
+                    (item.notes && item.notes.toLowerCase().includes(currentFilter))
+                );
+            }
+
+            if (filteredItems.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🛒</div>
+                        <p>${currentFilter ? 'No items found' : 'Your list is empty<br>Add items using the + button below'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = filteredItems.map(item => `
+                <div class="list-item ${item.checked ? 'checked' : ''}" data-id="${item.id}">
+                    <input type="checkbox" class="checkbox" ${item.checked ? 'checked' : ''} 
+                           onchange="toggleItem(${item.id})" />
+                    <div class="item-content">
+                        <div class="item-name">${escapeHtml(item.name)}</div>
+                        <div class="item-meta">
+                            ${item.quantity ? `<span>📦 ${escapeHtml(item.quantity)}</span>` : ''}
+                            ${item.price ? `<span>💰 ${escapeHtml(item.price)}</span>` : ''}
+                        </div>
+                        ${item.notes ? `<div style="font-size: 13px; color: #6c757d; margin-top: 4px;">📝 ${escapeHtml(item.notes)}</div>` : ''}
+                    </div>
+                    <button class="delete-btn" onclick="deleteItem(${item.id})" title="Delete">🗑️</button>
+                </div>
+            `).join('');
+
+            if (filteredItems.length > 0) {
+                const checkedItems = items.filter(i => i.checked);
+                listContainer.innerHTML += `
+                    <button class="checkout-btn" onclick="checkout()" ${checkedItems.length === 0 ? 'disabled' : ''}>
+                        🛒 Checkout (${checkedItems.length} items)
+                    </button>
+                `;
+            }
+        }
+
+        function checkout() {
+            const checkedItems = items.filter(i => i.checked);
+            if (checkedItems.length === 0) {
+                alert('Please select items to checkout!');
+                return;
+            }
+
+            const order = {
+                id: Date.now(),
+                date: new Date().toLocaleString('en-US', { 
+                    weekday: 'short', 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }),
+                items: checkedItems.map(item => ({
+                    name: item.name,
+                    quantity: item.quantity,
+                    price: item.price
+                })),
+                total: checkedItems.reduce((sum, item) => {
+                    const price = parseFloat(item.price?.replace(/[^0-9.]/g, '') || 0);
+                    return sum + price;
+                }, 0)
+            };
+
+            orderHistory.unshift(order);
+            items = items.filter(i => !i.checked);
+            saveData();
+            renderList();
+            updateStats();
+            updateProfileStats();
+            updateBudgetDisplay();
+
+            alert(`✅ Order placed successfully!\n${checkedItems.length} items checked out.`);
+        }
+
+        function renderHistory() {
+            const historyContainer = document.getElementById('historyList');
+
+            if (orderHistory.length === 0) {
+                historyContainer.innerHTML = `
+                    <div class="empty-history">
+                        <div class="empty-history-icon">📜</div>
+                        <p>No order history yet<br>Complete a checkout to see your orders here</p>
+                    </div>
+                `;
+                return;
+            }
+
+            historyContainer.innerHTML = orderHistory.map(order => `
+                <div class="history-card">
+                    <div class="history-header">
+                        <div class="history-date">📅 ${order.date}</div>
+                        <div class="history-total">💰 $${order.total.toFixed(2)}</div>
+                    </div>
+                    <div class="history-items">
+                        ${order.items.map(item => `
+                            <div class="history-item">
+                                <span class="history-item-name">
+                                    ${escapeHtml(item.name)}
+                                    ${item.quantity ? ` (${escapeHtml(item.quantity)})` : ''}
+                                </span>
+                                <span class="history-item-price">${item.price || '-'}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear all order history?')) {
+                orderHistory = [];
+                saveData();
+                renderHistory();
+                updateProfileStats();
+                updateBudgetDisplay();
+            }
+        }
+
+        function showSaveListDialog() {
+            if (items.length === 0) {
+                alert('❌ No items to save! Add some items first.');
+                return;
+            }
+            document.getElementById('saveListModal').classList.add('show');
+            document.getElementById('listNameInput').value = '';
+            document.getElementById('listNameInput').focus();
+        }
+
+        function closeSaveListDialog() {
+            document.getElementById('saveListModal').classList.remove('show');
+        }
+
+        function saveCurrentList() {
+            const listName = document.getElementById('listNameInput').value.trim();
+            if (listName === '') {
+                alert('Please enter a list name!');
+                return;
+            }
+
+            const savedList = {
+                id: Date.now(),
+                name: listName,
+                date: new Date().toLocaleString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric',
+                    year: 'numeric'
+                }),
+                items: JSON.parse(JSON.stringify(items)),
+                itemCount: items.length
+            };
+
+            savedLists.unshift(savedList);
+            saveData();
+            closeSaveListDialog();
+            alert(`✅ List "${listName}" saved successfully!`);
+        }
+
+        function showLoadListDialog() {
+            if (savedLists.length === 0) {
+                alert('No saved lists found! Save a list first.');
+                return;
+            }
+            renderSavedLists();
+            document.getElementById('loadListModal').classList.add('show');
+        }
+
+        function closeLoadListDialog() {
+            document.getElementById('loadListModal').classList.remove('show');
+        }
+
+        function renderSavedLists() {
+            const container = document.getElementById('savedListsContainer');
+            
+            if (savedLists.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px 20px; color: #adb5bd;">
+                        <div style="font-size: 48px; margin-bottom: 12px;">📂</div>
+                        <p>No saved lists yet<br>Save your current list to reuse it later</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = savedLists.map(list => `
+                <div class="saved-list-item" onclick="loadList(${list.id})">
+                    <div class="saved-list-info">
+                        <div class="saved-list-name">${escapeHtml(list.name)}</div>
+                        <div class="saved-list-meta">${list.itemCount} items • ${list.date}</div>
+                    </div>
+                    <div class="saved-list-actions">
+                        <button class="btn-icon-small" onclick="event.stopPropagation(); deleteSavedList(${list.id})" title="Delete">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadList(listId) {
+            const list = savedLists.find(l => l.id === listId);
+            if (!list) return;
+
+            if (items.length > 0) {
+                if (!confirm(`Replace current list with "${list.name}"?\nCurrent items will be lost if not saved.`)) {
+                    return;
+                }
+            }
+
+            items = JSON.parse(JSON.stringify(list.items));
+            saveData();
+            renderList();
+            updateStats();
+            closeLoadListDialog();
+            alert(`✅ Loaded "${list.name}" successfully!`);
+        }
+
+        function deleteSavedList(listId) {
+            const list = savedLists.find(l => l.id === listId);
+            if (!list) return;
+
+            if (confirm(`Delete "${list.name}"?`)) {
+                savedLists = savedLists.filter(l => l.id !== listId);
+                saveData();
+                renderSavedLists();
+            }
+        }
+
+        function showUndo(message) {
+            const toast = document.getElementById('undoToast');
+            document.getElementById('undoMessage').textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+                deletedItem = null;
+            }, 5000);
+        }
+
+        function undoDelete() {
+            if (deletedItem) {
+                items.unshift(deletedItem);
+                saveData();
+                renderList();
+                updateStats();
+                document.getElementById('undoToast').classList.remove('show');
+                deletedItem = null;
+            }
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            const btn = document.querySelector('.icon-btn-header');
+            btn.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+            localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+        }
+
+        function toggleColorMenu() {
+            event.stopPropagation();
+            document.getElementById('colorMenu').classList.toggle('show');
+        }
+
+        function changeTheme(color) {
+            event.stopPropagation();
+            const isDark = document.body.classList.contains('dark');
+            document.body.className = '';
+            if (isDark) document.body.classList.add('dark');
+            document.body.classList.add(color);
+            localStorage.setItem('colorTheme', color);
+            updateColorMenuActive(color);
+        }
+
+        function updateColorMenuActive(activeColor) {
+            document.querySelectorAll('.color-option').forEach(opt => {
+                opt.classList.remove('active');
+            });
+            const colorMap = {
+                'purple': 'color-purple',
+                'blue': 'color-blue',
+                'green': 'color-green',
+                'orange': 'color-orange',
+                'pink': 'color-pink'
+            };
+            document.querySelector(`.${colorMap[activeColor]}`).classList.add('active');
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify({ items }, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'shopping-list-backup.json';
+            link.click();
+        }
+
+        function shareViaWhatsApp() {
+            if (items.length === 0) {
+                alert('❌ No items to share! Add some items first.');
+                return;
+            }
+
+            // Create formatted shopping list text
+            let message = `🛒 *Shopping List*\n`;
+            message += `_From: ${profile.name}_\n\n`;
+            
+            // Add unchecked items
+            const uncheckedItems = items.filter(i => !i.checked);
+            if (uncheckedItems.length > 0) {
+                message += `📝 *To Buy (${uncheckedItems.length}):*\n`;
+                uncheckedItems.forEach((item, index) => {
+                    message += `${index + 1}. ${item.name}`;
+                    if (item.quantity) message += ` - ${item.quantity}`;
+                    if (item.price) message += ` (${item.price})`;
+                    message += `\n`;
+                });
+                message += `\n`;
+            }
+
+            // Add checked items
+            const checkedItems = items.filter(i => i.checked);
+            if (checkedItems.length > 0) {
+                message += `✅ *Completed (${checkedItems.length}):*\n`;
+                checkedItems.forEach((item, index) => {
+                    message += `${index + 1}. ~~${item.name}~~`;
+                    if (item.quantity) message += ` - ${item.quantity}`;
+                    message += `\n`;
+                });
+            }
+
+            message += `\n_Shared from Shopping List Pro_ 🛍️`;
+
+            // Encode message for URL
+            const encodedMessage = encodeURIComponent(message);
+            
+            // Create WhatsApp URL
+            const whatsappURL = `https://wa.me/?text=${encodedMessage}`;
+            
+            // Open WhatsApp
+            window.open(whatsappURL, '_blank');
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'application/json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const data = JSON.parse(event.target.result);
+                        items = data.items || [];
+                        saveData();
+                        renderList();
+                        updateStats();
+                        alert('✅ Data imported successfully!');
+                    } catch (err) {
+                        alert('❌ Error importing data. Please check the file format.');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function renderAnalytics() {
+            // Calculate spending stats
+            // Calculate spending stats
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+            const lastMonth = currentMonth === 0 ? 11 : currentMonth - 1;
+            const lastMonthYear = currentMonth === 0 ? currentYear - 1 : currentYear;
+
+            const thisMonthOrders = orderHistory.filter(o => {
+                const d = new Date(o.date);
+                return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+            });
+
+            const lastMonthOrders = orderHistory.filter(o => {
+                const d = new Date(o.date);
+                return d.getMonth() === lastMonth && d.getFullYear() === lastMonthYear;
+            });
+
+            const thisMonthSpent = thisMonthOrders.reduce((sum, o) => sum + o.total, 0);
+            const lastMonthSpent = lastMonthOrders.reduce((sum, o) => sum + o.total, 0);
+            const avgOrder = orderHistory.length > 0 ? orderHistory.reduce((sum, o) => sum + o.total, 0) / orderHistory.length : 0;
+
+            document.getElementById('thisMonthSpent').textContent = `$${thisMonthSpent.toFixed(2)}`;
+            document.getElementById('lastMonthSpent').textContent = `$${lastMonthSpent.toFixed(2)}`;
+            document.getElementById('avgOrderValue').textContent = `$${avgOrder.toFixed(2)}`;
+            document.getElementById('totalOrdersCount').textContent = orderHistory.length;
+
+            // Weekly items added
+            const weeks = ['This Week', 'Last Week', '2 Weeks Ago', '3 Weeks Ago'];
+            const weeklyData = weeks.map((week, index) => {
+                const weekStart = new Date(now);
+                weekStart.setDate(now.getDate() - (index * 7 + 7));
+                const weekEnd = new Date(now);
+                weekEnd.setDate(now.getDate() - (index * 7));
+                
+                const count = orderHistory.filter(o => {
+                    const d = new Date(o.date);
+                    return d >= weekStart && d < weekEnd;
+                }).reduce((sum, o) => sum + o.items.length, 0);
+                
+                return { label: week, count };
+            });
+
+            const maxWeekly = Math.max(...weeklyData.map(d => d.count), 1);
+            document.getElementById('weeklyItemsChart').innerHTML = weeklyData.map(d => `
+                <div class="bar-item">
+                    <div class="bar-label">${d.label}</div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: ${(d.count / maxWeekly * 100)}%">${d.count}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Most purchased items
+            const itemCounts = {};
+            orderHistory.forEach(order => {
+                order.items.forEach(item => {
+                    itemCounts[item.name] = (itemCounts[item.name] || 0) + 1;
+                });
+            });
+
+            const topItems = Object.entries(itemCounts)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+
+            const maxCount = Math.max(...topItems.map(i => i[1]), 1);
+            document.getElementById('topItemsChart').innerHTML = topItems.length > 0 ? topItems.map(([name, count]) => `
+                <div class="bar-item">
+                    <div class="bar-label">${escapeHtml(name)}</div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: ${(count / maxCount * 100)}%">${count}x</div>
+                    </div>
+                </div>
+            `).join('') : '<div style="text-align: center; padding: 20px; color: #adb5bd;">No data yet</div>';
+
+            // Monthly spending
+            const months = ['This Month', 'Last Month', '2 Months Ago', '3 Months Ago'];
+            const monthlyData = months.map((month, index) => {
+                const targetMonth = currentMonth - index;
+                const targetYear = targetMonth < 0 ? currentYear - 1 : currentYear;
+                const adjustedMonth = targetMonth < 0 ? 12 + targetMonth : targetMonth;
+                
+                const spent = orderHistory.filter(o => {
+                    const d = new Date(o.date);
+                    return d.getMonth() === adjustedMonth && d.getFullYear() === targetYear;
+                }).reduce((sum, o) => sum + o.total, 0);
+                
+                return { label: month, spent };
+            });
+
+            const maxSpent = Math.max(...monthlyData.map(d => d.spent), 1);
+            document.getElementById('monthlySpendingChart').innerHTML = monthlyData.map(d => `
+                <div class="bar-item">
+                    <div class="bar-label">${d.label}</div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: ${(d.spent / maxSpent * 100)}%">$${d.spent.toFixed(0)}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Total stats
+            const totalItems = orderHistory.reduce((sum, o) => sum + o.items.length, 0);
+            const avgItems = orderHistory.length > 0 ? (totalItems / orderHistory.length).toFixed(1) : 0;
+            
+            document.getElementById('totalItemsPurchased').textContent = totalItems;
+            document.getElementById('avgItemsPerOrder').textContent = avgItems;
+        }
+
+        function changeLanguage() {
+            settings.language = document.getElementById('languageSelect').value;
+            applyLanguage();
+        }
+
+        function changeUnits() {
+            settings.units = document.getElementById('unitsSelect').value;
+        }
+
+        function saveSettings() {
+            localStorage.setItem('appSettings', JSON.stringify(settings));
+            applyLanguage();
+            alert('✅ Settings saved successfully!');
+        }
+
+        function applyLanguage() {
+            document.getElementById('languageSelect').value = settings.language;
+            document.getElementById('unitsSelect').value = settings.units;
+            
+            // Update UI text
+            document.querySelector('.header h1').textContent = `🛒 ${t('appTitle')}`;
+            document.getElementById('headerUserName').textContent = `${t('welcome')}, ${profile.name}`;
+            document.getElementById('searchBar').placeholder = `🔍 ${t('search')}`;
+            
+            // Update button texts
+            const quickBtns = document.querySelectorAll('.quick-btn');
+            if (quickBtns[0]) quickBtns[0].textContent = t('default');
+            if (quickBtns[1]) quickBtns[1].textContent = t('uncheckedFirst');
+            if (quickBtns[2]) quickBtns[2].textContent = `💾 ${t('saveList')}`;
+            if (quickBtns[3]) quickBtns[3].textContent = `📂 ${t('loadList')}`;
+            if (quickBtns[4]) quickBtns[4].textContent = `📱 ${t('share')}`;
+            if (quickBtns[5]) quickBtns[5].textContent = `📤 ${t('export')}`;
+            if (quickBtns[6]) quickBtns[6].textContent = `📥 ${t('import')}`;
+            
+            // Update navigation
+            const navItems = document.querySelectorAll('.nav-item div:last-child');
+            if (navItems[0]) navItems[0].textContent = t('list');
+            if (navItems[1]) navItems[1].textContent = t('add');
+            if (navItems[2]) navItems[2].textContent = t('image');
+            if (navItems[3]) navItems[3].textContent = t('history');
+            if (navItems[4]) navItems[4].textContent = t('stats');
+            if (navItems[5]) navItems[5].textContent = t('profile');
+            
+            // Update stats
+            const stats = document.querySelectorAll('.stat');
+            if (stats[0]) stats[0].innerHTML = `${t('total')}: <span id="totalCount">${items.length}</span>`;
+            if (stats[1]) stats[1].innerHTML = `${t('remaining')}: <span id="remainingCount">${items.filter(i => !i.checked).length}</span>`;
+        }
+
+        function doConversion() {
+            const value = parseFloat(document.getElementById('convertValue').value);
+            const from = document.getElementById('convertFrom').value;
+            const to = document.getElementById('convertTo').value;
+            
+            if (!value || value <= 0) {
+                document.getElementById('conversionResult').textContent = '❌ Please enter a valid number';
+                return;
+            }
+            
+            const result = convertWeight(value, from, to);
+            document.getElementById('conversionResult').textContent = `${value} ${from} = ${result.toFixed(2)} ${to}`;
+        }
+
+        document.getElementById('itemInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addItem();
+        });
+    </script>
+</body>
+</html>
